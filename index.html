@@ -363,5 +363,31 @@
     rebuild(); onResize(); tick();
   })();
   </script>
+  <script>
+  (function () {
+    function sendHeight() {
+      var h = Math.max(
+        document.documentElement.scrollHeight,
+        document.body.scrollHeight,
+        document.documentElement.offsetHeight,
+        document.body.offsetHeight,
+        document.documentElement.clientHeight
+      );
+      parent.postMessage({ type: 'BBB_IFRAME_HEIGHT', h: h }, '*');
+    }
+    // send initial height
+    window.addEventListener('load', sendHeight);
+
+    // keep sending height when content/layout changes
+    var ro = new ResizeObserver(sendHeight);
+    ro.observe(document.documentElement);
+    ro.observe(document.body);
+
+    // also on orientation/resize
+    window.addEventListener('resize', sendHeight);
+    setInterval(sendHeight, 1000); // last resort heartbeat
+  })();
+</script>
+
 </body>
 </html>
