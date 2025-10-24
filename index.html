@@ -1,23 +1,17 @@
-  <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>BBB-Lite-Test — Advanced Prototype v0.9.1 (3D Deck Designer)</title>
+<title>BBB-Lite-Test — Advanced Prototype v0.9.2 (3D Deck Designer)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="color-scheme" content="dark" />
 <style>
-  :root{
-    --bg:#0b0f13; --panel:#101621; --edge:#273244; --ink:#e9eef3; --muted:#9fb1c7; --accent:#16a34a; --warn:#f59e0b;
-  }
+  :root{ --bg:#0b0f13; --panel:#101621; --edge:#273244; --ink:#e9eef3; --muted:#9fb1c7; --accent:#16a34a; --warn:#f59e0b; }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-  /* full height whether standalone or embedded */
   body{min-height:100dvh}
   .app{display:grid;grid-template-columns:300px 1fr;grid-template-rows:100vh;overflow:hidden;max-height:100vh}
-  /* Left panel */
-  .panel{
-    background:var(--panel);border-right:1px solid var(--edge);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto
-  }
+  .panel{background:var(--panel);border-right:1px solid var(--edge);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
   .brand{display:flex;align-items:center;gap:10px}
   .brand h1{font-size:14px;margin:0}
   .tag{font-size:11px;color:var(--muted);border:1px solid var(--edge);padding:2px 8px;border-radius:999px}
@@ -35,13 +29,595 @@
   .stack{display:flex;flex-wrap:wrap;gap:8px}
   .card{background:#0f1622;border:1px solid var(--edge);border-radius:10px;padding:8px}
   .k{font-size:11px;color:var(--muted)} .v{font-weight:800}
-
-  /* Right slideout inspector */
-  .inspector{
-    position:absolute;top:12px;right:12px;width:320px;max-width:92vw;
-    background:#0f1622;border:1px solid var(--edge);border-radius:12px;padding:12px;
-    box-shadow:0 10px 40px rgba(0,0,0,.35);transform:translateX(0);transition:transform .25s ease;
-  }
+  .inspector{position:absolute;top:12px;right:12px;width:320px;max-width:92vw;background:#0f1622;border:1px solid var(--edge);border-radius:12px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.35);transform:translateX(0);transition:transform .25s ease;}
   .inspector.hidden{transform:translateX(110%)}
-  .inspector .title{display:flex;justify-content:space-between;align-items:center;margi
+  .inspector .title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .mini{font-size:12px;color:var(--muted)}
+  .view{position:relative}
+  #view3d{position:relative;height:100vh;width:100%}
+  .topbar{position:absolute;left:12px;top:12px;display:flex;gap:8px;z-index:5;}
+  .hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--muted);background:#0f1622bb;border:1px solid var(--edge);border-radius:8px;padding:6px 8px}
+  @media (max-width:1100px){ .app{grid-template-columns:1fr;grid-template-rows:auto 1fr} .panel{border-right:none;border-bottom:1px solid var(--edge)} #view3d{height:calc(100vh - 420px)} }
+</style>
+</head>
+<body>
+<div class="app" id="bbb-app">
+  <aside class="panel">
+    <div class="brand">
+      <h1>Big Bad Builder — Deck Designer</h1>
+      <span class="tag">BBB-Lite-Test v0.9.2</span>
+    </div>
+
+    <div class="group">
+      <h2>Project</h2>
+      <div class="stack">
+        <button class="btn" id="addDeck">Add Deck</button>
+        <button class="btn" id="addLanding">Add Landing</button>
+        <button class="btn" id="addStairs">Add Stairs</button>
+        <button class="btn warn" id="deleteSelected">Delete Selected</button>
+      </div>
+      <label>Current Element</label>
+      <select id="elementPicker"></select>
+      <div class="row3" style="margin-top:6px">
+        <div><label>X (ft)</label><input id="posX" type="number" step="0.5" value="0"></div>
+        <div><label>Y (height, ft)</label><input id="posY" type="number" step="0.5" value="3"></div>
+        <div><label>Z (ft)</label><input id="posZ" type="number" step="0.5" value="0"></div>
+      </div>
+      <div class="row3" style="margin-top:6px">
+        <div><label>Length (ft)</label><input id="len" type="number" step="0.5" value="20"></div>
+        <div><label>Width (ft)</label><input id="wid" type="number" step="0.5" value="12"></div>
+        <div><label>Rotation (°)</label><input id="rot" type="number" step="1" value="0"></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <div>
+          <label>Surface</label>
+          <select id="mat">
+            <option value="cedar">Cedar (wood)</option>
+            <option value="composite" selected>Composite</option>
+            <option value="pvc">PVC</option>
+          </select>
+        </div>
+        <div>
+          <label>Beam @ (ft)</label>
+          <input id="beam" type="number" step="0.5" value="6">
+        </div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="chk"><input id="rails" type="checkbox" checked> Rails around edges</label>
+        <label class="chk"><input id="pframe" type="checkbox" checked> Picture frame</label>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="chk"><input id="posts" type="checkbox" checked> Posts/footings</label>
+        <label class="chk"><input id="selectedVisible" type="checkbox" checked> Visible</label>
+      </div>
+      <div class="stack" style="margin-top:8px">
+        <button class="btn" id="apply">Apply</button>
+        <button class="btn" id="duplicate">Duplicate</button>
+        <button class="btn" id="focus">Focus</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Xref (Background for Top View)</h2>
+      <div class="row">
+        <div><label>Image File</label><input id="xrefFile" type="file" accept="image/*"></div>
+        <div><label>Scale (px/ft)</label><input id="xrefScale" type="number" step="1" value="20"></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <div><label>Opacity</label><input id="xrefOpacity" type="number" min="0" max="1" step="0.05" value="0.5"></div>
+        <div><label>Rotation (°)</label><input id="xrefRot" type="number" step="1" value="0"></div>
+      </div>
+      <div class="stack" style="margin-top:8px">
+        <button class="btn" id="xrefClear">Clear Xref</button>
+      </div>
+      <div class="mini">Tip: switch to Top View to align the xref to your design.</div>
+    </div>
+
+    <div class="group">
+      <h2>Stats</h2>
+      <div class="row">
+        <div class="card"><div class="k">Total Area</div><div class="v" id="stArea">—</div></div>
+        <div class="card"><div class="k">Rail LF</div><div class="v" id="stRail">—</div></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <div class="card"><div class="k">Posts</div><div class="v" id="stPosts">—</div></div>
+        <div class="card"><div class="k">Levels</div><div class="v" id="stLvls">—</div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Files</h2>
+      <div class="stack">
+        <button class="btn" id="importJSON">Import JSON</button>
+        <button class="btn" id="exportJSON">Export JSON</button>
+        <button class="btn" id="exportCSV">Export CSV</button>
+        <button class="btn" id="screenshot">Screenshot</button>
+        <button class="btn primary" id="exportPDF">Permit Set (PDF)</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="view">
+    <div class="topbar">
+      <button class="btn" id="viewToggle">Top View</button>
+      <button class="btn" id="toggleInspector">Inspector</button>
+    </div>
+    <div id="view3d"></div>
+    <div class="hint">Orbit: drag • Pan: right-drag • Zoom: wheel • 1ft grid • Elements: Deck, Landing, Stairs</div>
+
+    <div class="inspector hidden" id="inspector">
+      <div class="title">
+        <strong>Selected Element</strong>
+        <button class="btn" id="closeInspector">Close</button>
+      </div>
+      <div class="mini" id="selInfo">None selected</div>
+      <div class="row3" style="margin-top:8px">
+        <div><label>X</label><input id="i_posX" type="number" step="0.5"></div>
+        <div><label>Y</label><input id="i_posY" type="number" step="0.5"></div>
+        <div><label>Z</label><input id="i_posZ" type="number" step="0.5"></div>
+      </div>
+      <div class="row3" style="margin-top:6px">
+        <div><label>L</label><input id="i_len" type="number" step="0.5"></div>
+        <div><label>W</label><input id="i_wid" type="number" step="0.5"></div>
+        <div><label>Rot</label><input id="i_rot" type="number" step="1"></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <div>
+          <label>Type</label>
+          <select id="i_type">
+            <option value="deck">Deck</option>
+            <option value="landing">Landing</option>
+            <option value="stairs">Stairs</option>
+          </select>
+        </div>
+        <div>
+          <label>Material</label>
+          <select id="i_mat">
+            <option value="cedar">Cedar</option>
+            <option value="composite">Composite</option>
+            <option value="pvc">PVC</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="chk"><input id="i_rails" type="checkbox"> Rails</label>
+        <label class="chk"><input id="i_pframe" type="checkbox"> Picture frame</label>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="chk"><input id="i_posts" type="checkbox"> Posts</label>
+        <label class="chk"><input id="i_visible" type="checkbox"> Visible</label>
+      </div>
+      <div class="stack" style="margin-top:8px">
+        <button class="btn" id="i_apply">Apply</button>
+        <button class="btn warn" id="i_delete">Delete</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+  const toRad = d => d * Math.PI/180;
+  const uid = () => 'id'+Math.random().toString(36).slice(2,9);
+
+  // Scene
+  const host = $('view3d');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0f13);
+  const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+  renderer.setPixelRatio(window.devicePixelRatio||1);
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.shadowMap.enabled = true;
+  host.appendChild(renderer.domElement);
+
+  const camPersp = new THREE.PerspectiveCamera(50, host.clientWidth/host.clientHeight, 0.1, 2000);
+  camPersp.position.set(36,28,36);
+  const camOrtho = new THREE.OrthographicCamera();
+  let activeCamera = camPersp;
+  const controls = new THREE.OrbitControls(activeCamera, renderer.domElement);
+  controls.enableDamping = true; controls.target.set(0,0,0);
+
+  scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x101418, 0.8));
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(40,60,20); dir.castShadow = true; dir.shadow.mapSize.set(2048,2048); scene.add(dir);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.ShadowMaterial({opacity:0.25}));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(200,200,0x2f3a4a,0x203042); grid.material.transparent=true; grid.material.opacity=0.75; scene.add(grid);
+
+  const Mats = {
+    cedar: new THREE.MeshStandardMaterial({ color:0x8a5a3b, roughness:0.9 }),
+    composite: new THREE.MeshStandardMaterial({ color:0x5b6b7a, roughness:0.85, metalness:0.05 }),
+    pvc: new THREE.MeshStandardMaterial({ color:0xbec7d3, roughness:0.6, metalness:0.02 }),
+    fascia: new THREE.MeshStandardMaterial({ color:0x303a47, roughness:0.85 }),
+    rail: new THREE.MeshStandardMaterial({ color:0x2a313c, roughness:0.8 }),
+    post: new THREE.MeshStandardMaterial({ color:0x22252b, roughness:0.8 }),
+    stair: new THREE.MeshStandardMaterial({ color:0x2b3442, roughness:0.9 }),
+    xref: new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.5, side:THREE.DoubleSide })
+  };
+
+  const world = new THREE.Group(); scene.add(world);
+  const xrefGroup = new THREE.Group(); world.add(xrefGroup);
+  const design = new THREE.Group(); world.add(design);
+
+  // State
+  const project = { elements: [], xref: { dataUrl:null, scale:20, opacity:0.5, rot:0 } };
+  let selectedId = null;
+
+  // Utils
+  function clearGroup(g){ while(g.children.length){ const c=g.children.pop(); c.geometry?.dispose?.(); c.material?.dispose?.(); } }
+
+  // Builders
+  function buildDeck(el){
+    const {L,W} = el.size, H = el.position.y;
+    const group = new THREE.Group();
+
+    const t=0.3;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(L,t,W), Mats[el.options.mat||'composite']);
+    deck.position.set(0, H + t/2, 0); deck.castShadow=true; deck.receiveShadow=true; group.add(deck);
+
+    if (el.options.pframe){
+      const pfT = 0.5, pfW = 0.25;
+      const frame = new THREE.Group();
+      const long = new THREE.Mesh(new THREE.BoxGeometry(L, pfT, pfW), Mats.fascia);
+      const long2= long.clone();
+      long.position.set(0, H + t + pfT/2,  W/2 + pfW/2);
+      long2.position.set(0, H + t + pfT/2, -W/2 - pfW/2);
+      const short = new THREE.Mesh(new THREE.BoxGeometry(pfW, pfT, W + pfW*2), Mats.fascia);
+      const short2= short.clone();
+      short.position.set( L/2 + pfW/2, H + t + pfT/2, 0);
+      short2.position.set(-L/2 - pfW/2, H + t + pfT/2, 0);
+      [long,long2,short,short2].forEach(m=>{ m.castShadow=true; m.receiveShadow=true; frame.add(m); });
+      group.add(frame);
+    }
+
+    if (el.options.rails){
+      const railH=3.5, postEvery=6, postSize=0.25, topH=0.2, topW=0.2;
+      const rails = new THREE.Group();
+      function edge(x1,z1,x2,z2, gapStart=null,gapEnd=null){
+        const len = Math.hypot(x2-x1, z2-z1);
+        const theta = Math.atan2(z2-z1, x2-x1);
+        const segments = [];
+        if (gapStart!=null && gapEnd!=null && gapEnd>gapStart && gapEnd<len){ segments.push([0,gapStart]); segments.push([gapEnd,len]); }
+        else segments.push([0,len]);
+        segments.forEach(([s,e])=>{
+          const segLen = e - s; if (segLen <= 0.1) return;
+          const n = Math.max(2, Math.round(segLen/postEvery)+1);
+          for(let i=0;i<n;i++){
+            const t = s + (segLen)*(i/(n-1));
+            const x = x1 + Math.cos(theta)*t, z = z1 + Math.sin(theta)*t;
+            const post = new THREE.Mesh(new THREE.BoxGeometry(postSize, railH, postSize), Mats.post);
+            post.position.set(x, H + railH/2, z); post.castShadow=true; post.receiveShadow=true; rails.add(post);
+          }
+          const top = new THREE.Mesh(new THREE.BoxGeometry(segLen, topH, topW), Mats.rail);
+          const mx = x1 + Math.cos(theta)*(s + segLen/2), mz = z1 + Math.sin(theta)*(s + segLen/2);
+          top.position.set(mx, H + railH - topH/2, mz); top.rotation.y = -theta;
+          top.castShadow=true; top.receiveShadow=true; rails.add(top);
+        });
+      }
+      const xL=-L/2, xR=L/2, zB=-W/2, zF=W/2;
+      const stairGap = el.options.stairsFront ? Math.min(L*0.4, 4) : 0;
+      const gapStart = stairGap? (L/2 - stairGap/2) : null;
+      const gapEnd   = stairGap? (L/2 + stairGap/2) : null;
+
+      edge(xL,zB, xR,zB);
+      edge(xR,zB, xR,zF);
+      edge(xL,zF, xR,zF, gapStart? (L-gapEnd):null, gapStart? (L-gapStart):null);
+      edge(xL,zB, xL,zF);
+      group.add(rails);
+    }
+
+    if (el.options.posts){
+      const inset=1, dx=Math.max(el.options.beam,4), dz=dx;
+      const posts = new THREE.Group();
+      const xL=-L/2+inset, xR=L/2-inset, zB=-W/2+inset, zF=W/2-inset;
+      const xs=[], zs=[];
+      for(let x=xL; x<=xR+1e-6; x+=dx) xs.push(Math.min(x,xR));
+      for(let z=zB; z<=zF+1e-6; z+=dz) zs.push(Math.min(z,zF));
+      [xL,xR].forEach(v=>{ if(!xs.includes(v)) xs.push(v); }); xs.sort((a,b)=>a-b);
+      [zB,zF].forEach(v=>{ if(!zs.includes(v)) zs.push(v); }); zs.sort((a,b)=>a-b);
+      const postSize=0.33, pierDia=0.75;
+      xs.forEach(x=>zs.forEach(z=>{
+        const p = new THREE.Mesh(new THREE.BoxGeometry(postSize, el.position.y, postSize), Mats.post);
+        p.position.set(x, el.position.y/2, z); p.castShadow=true; p.receiveShadow=true; posts.add(p);
+        const pier = new THREE.Mesh(new THREE.CylinderGeometry(pierDia/2,pierDia/2,0.25,16), Mats.fascia);
+        pier.position.set(x,0.125,z); pier.castShadow=true; pier.receiveShadow=true; posts.add(pier);
+      }));
+      group.add(posts);
+      el._postCount = xs.length*zs.length;
+    } else el._postCount = 0;
+
+    group.rotation.y = toRad(el.rot||0);
+    group.position.set(el.position.x, 0, el.position.z);
+    group.userData.elementId = el.id;
+    return group;
+  }
+
+  function buildStairs(el){
+    const H = el.position.y, W = el.size.W || 4, L = el.size.L || 6;
+    const tRise=0.66, steps=Math.max(2, Math.round(H/tRise)), stepRise=H/steps, stepRun=Math.max(0.8, L/steps);
+    const g = new THREE.Group();
+    for(let i=0;i<steps;i++){
+      const h=stepRise*(i+1), d=stepRun*(i+1);
+      const s=new THREE.Mesh(new THREE.BoxGeometry(W,0.25,d), Mats.stair);
+      s.position.set(0, h, d/2); s.castShadow=true; s.receiveShadow=true; g.add(s);
+    }
+    g.rotation.y = toRad(el.rot||0);
+    g.position.set(el.position.x, 0, el.position.z + (el.anchorGap||0));
+    g.userData.elementId = el.id;
+    el._steps = steps;
+    return g;
+  }
+
+  // Xref
+  let xrefMesh = null;
+  function rebuildXref(){
+    clearGroup(xrefGroup);
+    if (!project.xref.dataUrl) return;
+    new THREE.TextureLoader().load(
+      project.xref.dataUrl,
+      (tex)=>{
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const pxW = tex.image.width, pxH = tex.image.height;
+        const ftW = pxW / (project.xref.scale||20), ftH = pxH / (project.xref.scale||20);
+        const geo = new THREE.PlaneGeometry(ftW, ftH);
+        const mat = Mats.xref.clone();
+        mat.map = tex; mat.opacity = project.xref.opacity;
+        xrefMesh = new THREE.Mesh(geo, mat);
+        xrefMesh.rotation.x = -Math.PI/2;
+        xrefMesh.rotation.z = (project.xref.rot||0) * Math.PI/180;
+        xrefGroup.add(xrefMesh);
+      }
+    );
+  }
+
+  // Rebuild
+  function rebuild(){
+    clearGroup(design);
+    let areaTotal=0, railTotal=0, postsTotal=0, levels=0;
+
+    project.elements.forEach(el=>{
+      if (el.options?.visible===false) return;
+      if (el.type==='deck' || el.type==='landing'){
+        const g = buildDeck(el);
+        design.add(g);
+        areaTotal += el.size.L * el.size.W;
+        levels++;
+        let peri = 2*(el.size.L + el.size.W);
+        if (el.options.stairsFront) { const gap = Math.min(el.size.L*0.4, 4); peri -= gap; }
+        if (el.options.rails) railTotal += Math.round(peri);
+        postsTotal += (el._postCount||0);
+      } else if (el.type==='stairs'){
+        const g = buildStairs(el);
+        design.add(g);
+      }
+    });
+
+    $('stArea').textContent = Math.round(areaTotal) + ' sqft';
+    $('stRail').textContent = Math.round(railTotal) + ' ft';
+    $('stPosts').textContent = postsTotal;
+    $('stLvls').textContent = Math.max(0, levels);
+    refreshPicker();
+    requestAnimationFrame(sendHeightToParent);
+  }
+
+  // Selection
+  function refreshPicker(){
+    const sel = $('elementPicker'); const keep = selectedId;
+    sel.innerHTML = '';
+    project.elements.forEach(el=>{
+      const opt = document.createElement('option');
+      opt.value = el.id;
+      opt.textContent = `[${el.type}] L${el.size.L}×W${el.size.W} @Y${el.position.y}`;
+      sel.appendChild(opt);
+    });
+    if (keep && project.elements.find(e=>e.id===keep)) sel.value = keep;
+    else sel.value = project.elements[0]?.id || '';
+    selectedId = sel.value || null;
+    loadSelectedToInputs();
+  }
+  function getSelected(){ return project.elements.find(e=>e.id===selectedId) || null; }
+  function loadSelectedToInputs(){
+    const el = getSelected(); if (!el){ $('selInfo').textContent='None selected'; return; }
+    $('selInfo').textContent = el.id + ' • ' + el.type;
+    $('posX').value = el.position.x; $('posY').value = el.position.y; $('posZ').value = el.position.z;
+    $('len').value = el.size.L; $('wid').value = el.size.W; $('rot').value = el.rot||0;
+    $('mat').value = el.options.mat || 'composite';
+    $('beam').value = el.options.beam || 6;
+    $('rails').checked = !!el.options.rails;
+    $('pframe').checked = !!el.options.pframe;
+    $('posts').checked = !!el.options.posts;
+    $('selectedVisible').checked = el.options.visible!==false;
+
+    $('i_posX').value = el.position.x; $('i_posY').value = el.position.y; $('i_posZ').value = el.position.z;
+    $('i_len').value = el.size.L; $('i_wid').value = el.size.W; $('i_rot').value = el.rot||0;
+    $('i_type').value = el.type; $('i_mat').value = el.options.mat || 'composite';
+    $('i_rails').checked = !!el.options.rails; $('i_pframe').checked = !!el.options.pframe;
+    $('i_posts').checked = !!el.options.posts; $('i_visible').checked = el.options.visible!==false;
+  }
+  function saveInputsToSelected(){
+    const el = getSelected(); if (!el) return;
+    el.position.x = Number($('posX').value||0);
+    el.position.y = clamp(Number($('posY').value||0), 0, 40);
+    el.position.z = Number($('posZ').value||0);
+    el.size.L = clamp(Number($('len').value||0), 1, 100);
+    el.size.W = clamp(Number($('wid').value||0), 1, 100);
+    el.rot = Number($('rot').value||0);
+    el.options.mat = $('mat').value;
+    el.options.beam = clamp(Number($('beam').value||6), 3, 12);
+    el.options.rails = $('rails').checked;
+    el.options.pframe = $('pframe').checked;
+    el.options.posts = $('posts').checked;
+    el.options.visible = $('selectedVisible').checked;
+  }
+  function saveInspectorToSelected(){
+    const el = getSelected(); if (!el) return;
+    el.type = $('i_type').value;
+    el.position.x = Number($('i_posX').value||0);
+    el.position.y = clamp(Number($('i_posY').value||0), 0, 40);
+    el.position.z = Number($('i_posZ').value||0);
+    el.size.L = clamp(Number($('i_len').value||0), 1, 100);
+    el.size.W = clamp(Number($('i_wid').value||0), 1, 100);
+    el.rot = Number($('i_rot').value||0);
+    el.options.mat = $('i_mat').value;
+    el.options.rails = $('i_rails').checked;
+    el.options.pframe = $('i_pframe').checked;
+    el.options.posts = $('i_posts').checked;
+    el.options.visible = $('i_visible').checked;
+  }
+
+  // Element creation
+  function newElement(type, preset={}){
+    return {
+      id: uid(),
+      type,
+      position: { x: preset.x||0, y: preset.y||3, z: preset.z||0 },
+      size: { L: preset.L||20, W: preset.W||12, H: preset.H||0.25 },
+      rot: preset.rot||0,
+      options: {
+        mat: preset.mat || 'composite',
+        rails: preset.rails !== undefined ? preset.rails : (type!=='stairs'),
+        pframe: !!preset.pframe,
+        posts: preset.posts !== undefined ? preset.posts : (type!=='stairs'),
+        beam: preset.beam || 6,
+        visible: preset.visible !== false,
+        stairsFront: false
+      }
+    };
+  }
+
+  // UI bindings
+  $('addDeck').onclick = () => { project.elements.push(newElement('deck',{pframe:true})); selectedId = project.elements.at(-1).id; rebuild(); };
+  $('addLanding').onclick = () => { project.elements.push(newElement('landing',{L:6,W:6,y:3,pframe:true})); selectedId = project.elements.at(-1).id; rebuild(); };
+  $('addStairs').onclick = () => {
+    const el = newElement('stairs',{L:8,W:4});
+    const deck = project.elements.find(e=>e.type!=='stairs');
+    if (deck) deck.options.stairsFront = true;
+    project.elements.push(el); selectedId = el.id; rebuild();
+  };
+  $('deleteSelected').onclick = () => { if (!selectedId) return; project.elements = project.elements.filter(e=>e.id!==selectedId); selectedId=null; rebuild(); };
+  $('elementPicker').onchange = e => { selectedId = e.target.value; loadSelectedToInputs(); };
+  $('apply').onclick = () => { saveInputsToSelected(); rebuild(); };
+  $('duplicate').onclick = () => { const el=getSelected(); if(!el) return; const copy=JSON.parse(JSON.stringify(el)); copy.id = uid(); copy.position.x += 2; project.elements.push(copy); selectedId=copy.id; rebuild(); };
+  $('focus').onclick = () => { const el=getSelected(); if(!el) return; controls.target.set(el.position.x, el.position.y, el.position.z); controls.update(); };
+
+  // Inspector
+  $('toggleInspector').onclick = () => $('inspector').classList.toggle('hidden');
+  $('closeInspector').onclick = () => $('inspector').classList.add('hidden');
+  $('i_apply').onclick = () => { saveInspectorToSelected(); rebuild(); };
+  $('i_delete').onclick = () => { if (!selectedId) return; project.elements = project.elements.filter(e=>e.id!==selectedId); selectedId=null; rebuild(); };
+
+  // Xref
+  $('xrefFile').onchange = async (e)=>{
+    const f = e.target.files?.[0]; if(!f) return;
+    const dataUrl = await fToDataUrl(f);
+    project.xref.dataUrl = dataUrl;
+    project.xref.scale = Number($('xrefScale').value||20);
+    project.xref.opacity = Number($('xrefOpacity').value||0.5);
+    project.xref.rot = Number($('xrefRot').value||0);
+    rebuildXref();
+  };
+  $('xrefScale').oninput = e => { project.xref.scale = Number(e.target.value||20); rebuildXref(); };
+  $('xrefOpacity').oninput = e => { project.xref.opacity = Number(e.target.value||0.5); if (xrefMesh) xrefMesh.material.opacity = project.xref.opacity; };
+  $('xrefRot').oninput = e => { project.xref.rot = Number(e.target.value||0); rebuildXref(); };
+  $('xrefClear').onclick = ()=>{ project.xref = {dataUrl:null, scale:20, opacity:0.5, rot:0}; rebuildXref(); };
+
+  // Files
+  $('exportJSON').onclick = ()=>{ dl(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),'bbb_project.json'); };
+  $('importJSON').onclick = async ()=>{
+    const f = await pickFile('.json'); if(!f) return;
+    try{
+      const data = JSON.parse(await f.text());
+      if (!Array.isArray(data.elements)) throw new Error('Invalid file');
+      Object.assign(project, data);
+      selectedId = project.elements[0]?.id || null;
+      rebuildXref(); rebuild();
+    }catch(err){ alert('Import failed: '+err.message); }
+  };
+  $('exportCSV').onclick = ()=>{
+    const rows = [['Type','X','Y','Z','L','W','Rot','Material','Rails','PFrame','Posts','Beam']];
+    project.elements.forEach(el=>{
+      rows.push([el.type, el.position.x, el.position.y, el.position.z, el.size.L, el.size.W, el.rot||0, el.options.mat, !!el.options.rails, !!el.options.pframe, !!el.options.posts, el.options.beam||'']);
+    });
+    const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    dl(new Blob([csv],{type:'text/csv'}),'bbb_bom.csv');
+  };
+  $('screenshot').onclick = ()=>{ renderer.render(scene, activeCamera); dlDataUrl(renderer.domElement.toDataURL('image/png'),'bbb_view.png'); };
+
+  $('exportPDF').onclick = async ()=>{
+    const bkp = activeCamera;
+    setTopView(); renderer.render(scene, activeCamera); const topImg = renderer.domElement.toDataURL('image/png');
+    setIsoView(); renderer.render(scene, activeCamera); const isoImg = renderer.domElement.toDataURL('image/png');
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({unit:'pt', format:'letter'}), margin=36;
+    pdf.setFontSize(16); pdf.text('Big Bad Builder — Deck Design Permit Set', margin, 40);
+    pdf.setFontSize(11); pdf.text('Project: BBB-Lite-Test v0.9.2 • Generated: '+new Date().toLocaleString(), margin, 58);
+    pdf.setFontSize(12); pdf.text('Plan (Top View)', margin, 86); pdf.addImage(topImg, 'PNG', margin, 96, 540, 300);
+    pdf.text('Isometric', margin, 412); pdf.addImage(isoImg, 'PNG', margin, 422, 360, 240);
+    const stats = [['Total Area', $('stArea').textContent],['Rail LF', $('stRail').textContent],['Posts', $('stPosts').textContent],['Levels', $('stLvls').textContent]];
+    stats.forEach((s,i)=>{ pdf.text(`${s[0]}: ${s[1]}`, 420, 422 + 18*i); });
+    pdf.save('bbb_permit_set.pdf');
+    activeCamera = bkp; controls.object = activeCamera;
+  };
+
+  // Views
+  $('viewToggle').onclick = ()=>{ if (activeCamera === camPersp) setTopView(); else setIsoView(); };
+  function setTopView(){
+    const w=host.clientWidth,h=host.clientHeight||window.innerHeight,aspect=w/h,fr=120;
+    activeCamera = camOrtho; controls.object = activeCamera;
+    camOrtho.left=-fr*aspect/2; camOrtho.right=fr*aspect/2; camOrtho.top=fr/2; camOrtho.bottom=-fr/2;
+    camOrtho.near=0.1; camOrtho.far=2000; camOrtho.position.set(0,100,0); camOrtho.up.set(0,0,-1); camOrtho.lookAt(0,0,0);
+    $('viewToggle').textContent='Isometric View'; requestAnimationFrame(sendHeightToParent);
+  }
+  function setIsoView(){
+    activeCamera = camPersp; controls.object=activeCamera;
+    camPersp.position.set(36,28,36); camPersp.lookAt(0,0,0);
+    $('viewToggle').textContent='Top View'; requestAnimationFrame(sendHeightToParent);
+  }
+
+  // File helpers
+  function dl(blob, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+  function dlDataUrl(dataUrl, name){ const a=document.createElement('a'); a.href=dataUrl; a.download=name; a.click(); }
+  async function pickFile(accept){ return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; if(accept) i.accept=accept; i.onchange=()=>res(i.files?.[0]||null); i.click(); }); }
+  function fToDataUrl(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); }); }
+
+  // Resize + animate
+  function onResize(){
+    const w=host.clientWidth,h=host.clientHeight||window.innerHeight;
+    renderer.setSize(w,h);
+    camPersp.aspect=w/h; camPersp.updateProjectionMatrix();
+    if (activeCamera===camOrtho){
+      const aspect=w/h, fr=120;
+      camOrtho.left=-fr*aspect/2; camOrtho.right=fr*aspect/2; camOrtho.top=fr/2; camOrtho.bottom=-fr/2; camOrtho.updateProjectionMatrix();
+    }
+    requestAnimationFrame(sendHeightToParent);
+  }
+  window.addEventListener('resize', onResize);
+  function tick(){ requestAnimationFrame(tick); controls.update(); renderer.render(scene, activeCamera); }
+
+  // Boot
+  project.elements.push(newElement('deck',{L:20,W:12,y:3,pframe:true}));
+  project.elements.push(newElement('landing',{L:6,W:6,y:6,pframe:true,x:8,z:6}));
+  rebuildXref(); rebuild(); onResize(); tick();
+
+  // Auto-height child -> parent
+  function measureDocHeight(){
+    return Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,document.documentElement.offsetHeight,document.body.offsetHeight,document.documentElement.clientHeight);
+  }
+  function sendHeightToParent(){ try { parent.postMessage({ type:'BBB_IFRAME_HEIGHT', h: measureDocHeight() }, '*'); } catch(e){} }
+  window.addEventListener('load', sendHeightToParent);
+  (window.visualViewport||window).addEventListener('resize', sendHeightToParent);
+  new ResizeObserver(sendHeightToParent).observe(document.documentElement);
+  new ResizeObserver(sendHeightToParent).observe(document.body);
+  setInterval(sendHeightToParent, 1200);
+})();
+</script>
+</body>
+</html>
+
 
