@@ -1,393 +1,47 @@
-<!doctype html>
+  <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>BBB Lite Test 1 — BBB-Lite-Prototype (3D Designer + Add-Ons)</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="dark" />
-  <style>
-    :root{ --edge:#263244; }
-    html,body{height:100%;margin:0;background:#0b0f13;color:#e9eef3;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-    /* Container fills the page (works in GoDaddy & local file) */
-    #bbb3d-root{width:100%;height:100vh;margin:0;padding:0;background:#0b0f13;color:#e9eef3;position:relative;overflow:hidden}
-    #ui{
-      position:absolute;left:12px;right:12px;bottom:12px;max-width:1100px;margin:0 auto;
-      background:#111827E6;border:1px solid var(--edge);border-radius:16px;padding:12px;
-      backdrop-filter:blur(6px);box-shadow:0 8px 32px rgba(0,0,0,.35)
-    }
-    .bbb-btn{padding:.6rem .9rem;border-radius:10px;border:1px solid #2d3a4d;background:#192231;color:#fff;cursor:pointer}
-    .bbb-btn:active{transform:translateY(1px)}
-    .bbb-card{background:#0f1622;border:1px solid #273244;border-radius:12px;padding:10px}
-    .bbb-k{color:#9fb1c7;font:600 11px/1.2 system-ui;margin-bottom:6px}
-    .bbb-v{color:#e9eef3;font:700 16px/1.2 system-ui}
-    .bbb-lbl{display:block;font:600 12px/1.2 system-ui;color:#9fb1c7;margin:0 0 6px}
-    .bbb-cap{font-size:12px;color:#9fb1c7;margin-top:4px}
-    .bbb-inp{width:100%;padding:.6rem;border-radius:10px;border:1px solid #2d3a4d;background:#0e141b;color:#e9eef3}
-    .bbb-chk{display:flex;align-items:center;gap:8px;font:600 12px/1.2 system-ui;color:#9fb1c7}
-    @media (max-width:900px){
-      #ui{left:8px;right:8px}
-      .bbb-v{font-size:14px}
-      .bbb-card{padding:8px}
-    }
-  </style>
-</head>
-<body>
-  <!-- Big Bad Builder — BBB-Lite-Prototype (3D Designer + Add-Ons)
-       One-paste file: full-page; three.js via CDN.
-       Includes: 3D deck, rails, stairs, posts/footings, BOM CSV, JSON, screenshot, quick cost.
-       Version: BBB Lite Test 1 (2025-10-24)
-  -->
-  <div id="bbb3d-root">
-    <!-- UI Panel -->
-    <div id="ui">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
-        <div style="min-width:220px;flex:1;">
-          <label class="bbb-lbl">Deck Size (ft)</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-            <div><input id="len" type="number" step="0.5" min="2" value="20" class="bbb-inp"><div class="bbb-cap">Length</div></div>
-            <div><input id="wid" type="number" step="0.5" min="2" value="12" class="bbb-inp"><div class="bbb-cap">Width</div></div>
-            <div><input id="hgt" type="number" step="0.5" min="0" value="3" class="bbb-inp"><div class="bbb-cap">Height</div></div>
-          </div>
-        </div>
+<meta charset="utf-8" />
+<title>BBB-Lite-Test — Advanced Prototype v0.9.1 (3D Deck Designer)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<style>
+  :root{
+    --bg:#0b0f13; --panel:#101621; --edge:#273244; --ink:#e9eef3; --muted:#9fb1c7; --accent:#16a34a; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  /* full height whether standalone or embedded */
+  body{min-height:100dvh}
+  .app{display:grid;grid-template-columns:300px 1fr;grid-template-rows:100vh;overflow:hidden;max-height:100vh}
+  /* Left panel */
+  .panel{
+    background:var(--panel);border-right:1px solid var(--edge);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{font-size:14px;margin:0}
+  .tag{font-size:11px;color:var(--muted);border:1px solid var(--edge);padding:2px 8px;border-radius:999px}
+  .group{border:1px solid var(--edge);border-radius:12px;padding:10px;background:#0f1622}
+  .group h2{margin:0 0 8px;font-size:12px;color:var(--muted);letter-spacing:.02em}
+  label{display:block;margin:6px 0 4px;color:var(--muted);font-size:12px}
+  input,select{width:100%;padding:.5rem .6rem;border-radius:10px;border:1px solid var(--edge);background:#0e141b;color:var(--ink)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .chk{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.55rem .8rem;border-radius:10px;border:1px solid var(--edge);background:#192231;color:#fff;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:#0f6a33;color:#04150c;font-weight:700}
+  .btn.warn{background:#3a2a00;border-color:#5a4a00;color:#ffd166}
+  .stack{display:flex;flex-wrap:wrap;gap:8px}
+  .card{background:#0f1622;border:1px solid var(--edge);border-radius:10px;padding:8px}
+  .k{font-size:11px;color:var(--muted)} .v{font-weight:800}
 
-        <div style="min-width:210px">
-          <label class="bbb-lbl">Material</label>
-          <select id="mat" class="bbb-inp">
-            <option value="cedar">Cedar (wood)</option>
-            <option value="composite" selected>Composite</option>
-            <option value="pvc">PVC</option>
-          </select>
-        </div>
+  /* Right slideout inspector */
+  .inspector{
+    position:absolute;top:12px;right:12px;width:320px;max-width:92vw;
+    background:#0f1622;border:1px solid var(--edge);border-radius:12px;padding:12px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);transform:translateX(0);transition:transform .25s ease;
+  }
+  .inspector.hidden{transform:translateX(110%)}
+  .inspector .title{display:flex;justify-content:space-between;align-items:center;margi
 
-        <div style="min-width:220px">
-          <label class="bbb-lbl">Structure (calc)</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div><input id="joist" type="number" step="1" min="12" value="16" class="bbb-inp"><div class="bbb-cap">Joist @ (in)</div></div>
-            <div><input id="beam" type="number" step="0.5" min="4" value="6" class="bbb-inp"><div class="bbb-cap">Beam @ (ft)</div></div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <label class="bbb-chk"><input id="rails" type="checkbox" checked> Rails</label>
-          <label class="bbb-chk"><input id="stairs" type="checkbox"> Stairs</label>
-          <label class="bbb-chk"><input id="posts" type="checkbox" checked> Posts/Footings</label>
-          <button id="apply" class="bbb-btn">Update</button>
-          <button id="reset" class="bbb-btn">Reset</button>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px">
-        <div class="bbb-card"><div class="bbb-k">Area</div><div id="statArea" class="bbb-v">—</div></div>
-        <div class="bbb-card"><div class="bbb-k">Perimeter</div><div id="statPeri" class="bbb-v">—</div></div>
-        <div class="bbb-card"><div class="bbb-k">Rail LF</div><div id="statRail" class="bbb-v">—</div></div>
-        <div class="bbb-card"><div class="bbb-k">Steps</div><div id="statSteps" class="bbb-v">—</div></div>
-        <div class="bbb-card"><div class="bbb-k">Posts</div><div id="statPosts" class="bbb-v">—</div></div>
-        <div class="bbb-card"><div class="bbb-k">Quick Cost</div><div id="statCost" class="bbb-v">$—</div></div>
-      </div>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-        <button id="shot" class="bbb-btn">Screenshot</button>
-        <button id="dump" class="bbb-btn">Export JSON</button>
-        <button id="csv"  class="bbb-btn">Export CSV</button>
-        <button id="view" class="bbb-btn">Top View</button>
-        <a id="buy" class="bbb-btn" href="mailto:sales@bigbadbuilder.com?subject=Permit%20Drawings%20Buy%20Now" style="text-decoration:none;display:inline-flex;align-items:center;">Buy Now</a>
-        <a id="msg" class="bbb-btn" href="mailto:sales@bigbadbuilder.com?subject=Site%20Visit%20Request" style="text-decoration:none;display:inline-flex;align-items:center;">Message Us</a>
-        <div style="font:12px/1.4 system-ui;color:#8ea0b8;margin-left:auto">Tip: drag to orbit, right-drag to pan, scroll to zoom. Grid = 1 ft.</div>
-      </div>
-    </div>
-
-    <!-- Canvas host -->
-    <div id="view3d" style="position:absolute;inset:0;"></div>
-  </div>
-
-  <!-- Three.js + OrbitControls via CDN -->
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
-
-  <script>
-  (() => {
-    // --- Ensure full height in GoDaddy container & local file ---
-    const root = document.getElementById('bbb3d-root');
-    function fitVH(){ const h = Math.max(window.innerHeight, document.documentElement.clientHeight||0); root.style.height = h + 'px'; }
-    fitVH(); window.addEventListener('resize', fitVH);
-
-    // Helpers
-    const $ = (id)=>document.getElementById(id);
-    const ft = (n)=>Number(n||0);
-    const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
-    const fmt = (n,u='ft')=>isFinite(n)?`${Math.round(n*100)/100} ${u}`:'—';
-    const money = (n)=> (isFinite(n)?n:0).toLocaleString('en-US',{style:'currency',currency:'USD'});
-
-    // Scene
-    const host = $('view3d');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0f13);
-    const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
-    renderer.setPixelRatio(window.devicePixelRatio||1);
-    renderer.setSize(host.clientWidth, host.clientHeight);
-    renderer.shadowMap.enabled = true;
-    host.appendChild(renderer.domElement);
-
-    // Cameras + controls
-    const camPersp = new THREE.PerspectiveCamera(50, host.clientWidth/host.clientHeight, 0.1, 2000);
-    camPersp.position.set(30,24,32);
-    const frustumSize = 80;
-    const camOrtho = new THREE.OrthographicCamera();
-    let activeCamera = camPersp;
-    const controls = new THREE.OrbitControls(activeCamera, renderer.domElement);
-    controls.enableDamping = true; controls.target.set(0,0,0);
-
-    // Lights + helpers
-    scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x101418, 0.8));
-    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
-    dir.position.set(40,60,20); dir.castShadow = true; dir.shadow.mapSize.set(2048,2048); scene.add(dir);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.ShadowMaterial({opacity:0.25}));
-    ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
-    const grid = new THREE.GridHelper(200, 200, 0x2f3a4a, 0x203042); grid.material.transparent = true; grid.material.opacity = 0.75; scene.add(grid);
-
-    // Materials
-    const Mats = {
-      cedar: new THREE.MeshStandardMaterial({ color:0x8a5a3b, roughness:0.9 }),
-      composite: new THREE.MeshStandardMaterial({ color:0x5b6b7a, roughness:0.85, metalness:0.05 }),
-      pvc: new THREE.MeshStandardMaterial({ color:0xbec7d3, roughness:0.6, metalness:0.02 }),
-      rail: new THREE.MeshStandardMaterial({ color:0x2a313c, roughness:0.8 }),
-      post: new THREE.MeshStandardMaterial({ color:0x22252b, roughness:0.8 }),
-      stair: new THREE.MeshStandardMaterial({ color:0x2b3442, roughness:0.9 }),
-      fascia: new THREE.MeshStandardMaterial({ color:0x303a47, roughness:0.85 })
-    };
-
-    // Groups
-    const deckGroup = new THREE.Group(); scene.add(deckGroup);
-
-    // State
-    let state = { L:20, W:12, H:3, mat:'composite', rails:true, stairs:false, joistIn:16, beamFt:6, posts:true };
-
-    // Builders
-    function clearGroup(g){ while(g.children.length){ const c=g.children.pop(); c.geometry?.dispose?.(); } }
-
-    function makeDeck(L,W,H,matKey){
-      const t = 0.3;
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(L,t,W), Mats[matKey]);
-      deck.position.set(0, H + t/2, 0); deck.castShadow = true; deck.receiveShadow = true; deckGroup.add(deck);
-
-      const fT = 0.125, fH = t + 0.5;
-      const addF = (x,y,z,sx,sy,sz)=>{
-        const m = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), Mats.fascia);
-        m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; deckGroup.add(m);
-      };
-      addF( (L/2)+(fT/2), H+fH/2, 0, fT, fH, W);
-      addF(-(L/2)-(fT/2), H+fH/2, 0, fT, fH, W);
-      addF(0, H+fH/2,  (W/2)+(fT/2), L, fH, fT);
-      addF(0, H+fH/2, -(W/2)-(fT/2), L, fH, fT);
-    }
-
-    function makeRails(L,W,H){
-      const railH=3.5, postEvery=6, postSize=0.25, topRailH=0.2, topRailW=0.2;
-      const g = new THREE.Group();
-      function line(x1,z1,x2,z2){
-        const len = Math.hypot(x2-x1,z2-z1);
-        const n = Math.max(2, Math.round(len/postEvery)+1);
-        for(let i=0;i<n;i++){
-          const t=i/(n-1), x=x1+(x2-x1)*t, z=z1+(z2-z1)*t;
-          const p = new THREE.Mesh(new THREE.BoxGeometry(postSize, railH, postSize), Mats.post);
-          p.position.set(x, H + railH/2, z); p.castShadow=true; p.receiveShadow=true; g.add(p);
-        }
-        const seg = new THREE.Mesh(new THREE.BoxGeometry(len, topRailH, topRailW), Mats.rail);
-        const theta = Math.atan2(z2-z1, x2-x1);
-        seg.position.set((x1+x2)/2, H + railH - topRailH/2, (z1+z2)/2);
-        seg.rotation.y = -theta; seg.castShadow=true; seg.receiveShadow=true; g.add(seg);
-      }
-      const xL=-L/2,xR=L/2,zF=W/2,zB=-W/2;
-      line(xL,zB,xR,zB); line(xR,zB,xR,zF); line(xR,zF,xL,zF); line(xL,zF,xL,zB);
-      deckGroup.add(g);
-      return Math.round(2*(L+W));
-    }
-
-    function makeStairs(L,W,H){
-      const runWidth=4, tRise=0.66, steps=Math.max(1, Math.round(H/tRise)), stepRise=H/steps, stepRun=0.9;
-      const g = new THREE.Group(), startX=0, startZ=W/2+0.5, y0=0;
-      for(let i=0;i<steps;i++){
-        const h=stepRise*(i+1), d=stepRun*(i+1);
-        const s=new THREE.Mesh(new THREE.BoxGeometry(runWidth,0.25,d), Mats.stair);
-        s.position.set(startX,y0+h,startZ+d/2); s.castShadow=true; s.receiveShadow=true; g.add(s);
-      }
-      deckGroup.add(g);
-      return steps;
-    }
-
-    function makePosts(L,W,H,beamFt){
-      const inset=1, xL=-L/2+inset, xR=L/2-inset, zB=-W/2+inset, zF=W/2-inset;
-      const dx = Math.max(beamFt,4), dz=Math.max(beamFt,4);
-      const xs=[]; for(let x=xL; x<=xR+0.001; x+=dx) xs.push(Math.min(x,xR));
-      const zs=[]; for(let z=zB; z<=zF+0.001; z+=dz) zs.push(Math.min(z,zF));
-      [xL,xR].forEach(v=>{ if(!xs.includes(v)) xs.push(v); });
-      [zB,zF].forEach(v=>{ if(!zs.includes(v)) zs.push(v); });
-      xs.sort((a,b)=>a-b); zs.sort((a,b)=>a-b);
-
-      const g = new THREE.Group(); const postSize=0.33, footDia=0.75;
-      xs.forEach(x=>{ zs.forEach(z=>{
-        const post = new THREE.Mesh(new THREE.BoxGeometry(postSize,H,postSize), Mats.post);
-        post.position.set(x, H/2, z); post.castShadow=true; post.receiveShadow=true; g.add(post);
-        const pier = new THREE.Mesh(new THREE.CylinderGeometry(footDia/2,footDia/2,0.25,16), Mats.fascia);
-        pier.position.set(x, 0.125, z); pier.castShadow=true; pier.receiveShadow=true; g.add(pier);
-      });});
-      deckGroup.add(g);
-      return xs.length * zs.length;
-    }
-
-    function rebuild(){
-      clearGroup(deckGroup);
-      const L=clamp(ft($('len').value),2,80);
-      const W=clamp(ft($('wid').value),2,80);
-      const H=clamp(ft($('hgt').value),0,20);
-      state = {
-        L,W,H,
-        mat:$('mat').value,
-        rails:$('rails').checked,
-        stairs:$('stairs').checked,
-        joistIn:clamp(ft($('joist').value),12,24),
-        beamFt:clamp(ft($('beam').value),4,10),
-        posts:$('posts').checked
-      };
-
-      makeDeck(L,W,H,state.mat);
-      let railLF=0, steps=0, postCount=0;
-      if(state.rails) railLF = makeRails(L,W,H);
-      if(state.stairs) steps = makeStairs(L,W,H);
-      if(state.posts) postCount = makePosts(L,W,H,state.beamFt);
-
-      // Stats
-      const area=L*W, peri=2*(L+W);
-
-      // Quick cost seed (placeholder multipliers)
-      const rate = state.mat==='cedar'?28:state.mat==='composite'?36:48; // $/sqft
-      const base = rate*area;
-      const stairCost = steps>0?(steps*90+900):0;
-      const railCost = railLF*110;
-      const heightAdder = H>3? base*0.08 : 0;
-      const postsCost = postCount*65;
-      const subtotal = base + stairCost + railCost + heightAdder + postsCost;
-      const overhead = subtotal*0.05, profit=(subtotal+overhead)*0.15;
-      const total = Math.round(subtotal + overhead + profit);
-
-      $('statArea').textContent = fmt(area,'sqft');
-      $('statPeri').textContent = fmt(peri);
-      $('statRail').textContent = fmt(railLF);
-      $('statSteps').textContent = steps||'—';
-      $('statPosts').textContent = postCount||'—';
-      $('statCost').textContent = money(total);
-
-      controls.target.set(0,H,0); controls.update();
-    }
-
-    // UI events
-    $('apply').addEventListener('click', rebuild);
-    $('reset').addEventListener('click', ()=>{
-      $('len').value=20; $('wid').value=12; $('hgt').value=3;
-      $('mat').value='composite'; $('rails').checked=true; $('stairs').checked=false; $('posts').checked=true;
-      $('joist').value=16; $('beam').value=6;
-      activeCamera=camPersp; controls.object=activeCamera; $('view').textContent='Top View';
-      rebuild();
-    });
-
-    $('dump').addEventListener('click', ()=>{
-      const data = {
-        project:'BBB-Lite-Prototype-3D',
-        version:'BBB Lite Test 1',
-        params: state,
-        stats:{ area_sqft: state.L*state.W, perimeter_ft: 2*(state.L+state.W) },
-        ts:new Date().toISOString()
-      };
-      const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bbb_design_export.json'; a.click(); URL.revokeObjectURL(a.href);
-    });
-
-    $('csv').addEventListener('click', ()=>{
-      const area=state.L*state.W, peri=2*(state.L+state.W);
-      const railLF = $('statRail').textContent==='—'?0:parseFloat($('statRail').textContent);
-      const steps   = $('statSteps').textContent==='—'?0:parseInt($('statSteps').textContent,10);
-      const posts   = $('statPosts').textContent==='—'?0:parseInt($('statPosts').textContent,10);
-      const rows = [
-        ['Key','Value','Unit'],
-        ['Length', state.L, 'ft'],
-        ['Width', state.W, 'ft'],
-        ['Height', state.H, 'ft'],
-        ['Material', state.mat, ''],
-        ['Area', area, 'sqft'],
-        ['Perimeter', peri, 'ft'],
-        ['Rail LF', railLF, 'ft'],
-        ['Steps', steps, 'count'],
-        ['Posts/Footings', posts, 'count']
-      ];
-      const csv = rows.map(r=>r.map(v=>String(v).replace(/"/g,'""')).map(v=>`"${v}"`).join(',')).join('\n');
-      const blob = new Blob([csv], {type:'text/csv'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bbb_bom_quick.csv'; a.click(); URL.revokeObjectURL(a.href);
-    });
-
-    $('shot').addEventListener('click', ()=>{
-      renderer.render(scene, activeCamera);
-      const a=document.createElement('a'); a.href=renderer.domElement.toDataURL('image/png'); a.download='bbb_design_view.png'; a.click();
-    });
-
-    $('view').addEventListener('click', ()=>{
-      if (activeCamera===camPersp){
-        activeCamera = camOrtho; controls.object=activeCamera;
-        const w=host.clientWidth, h=host.clientHeight||window.innerHeight, aspect=w/h;
-        camOrtho.left=-frustumSize*aspect/2; camOrtho.right=frustumSize*aspect/2;
-        camOrtho.top=frustumSize/2; camOrtho.bottom=-frustumSize/2;
-        camOrtho.near=0.1; camOrtho.far=2000;
-        camOrtho.position.set(0,80,0); camOrtho.up.set(0,0,-1); camOrtho.lookAt(0,0,0);
-        $('view').textContent='Isometric View';
-      } else {
-        activeCamera = camPersp; controls.object=activeCamera;
-        camPersp.position.set(30,24,32); camPersp.lookAt(0,0,0);
-        $('view').textContent='Top View';
-      }
-    });
-
-    // Resize
-    function onResize(){
-      const w = host.clientWidth, h = host.clientHeight || window.innerHeight;
-      renderer.setSize(w,h);
-      camPersp.aspect=w/h; camPersp.updateProjectionMatrix();
-      if (activeCamera===camOrtho){
-        const aspect=w/h;
-        camOrtho.left=-frustumSize*aspect/2; camOrtho.right=frustumSize*aspect/2;
-        camOrtho.top=frustumSize/2; camOrtho.bottom=-frustumSize/2; camOrtho.updateProjectionMatrix();
-      }
-    }
-    window.addEventListener('resize', onResize);
-
-    // Animate
-    function tick(){ requestAnimationFrame(tick); controls.update(); renderer.render(scene, activeCamera); }
-    rebuild(); onResize(); tick();
-  })();
-  </script>
-  <script>
-  (function () {
-    function sendHeight() {
-      var h = Math.max(
-        document.documentElement.scrollHeight,
-        document.body.scrollHeight,
-        document.documentElement.offsetHeight,
-        document.body.offsetHeight,
-        document.documentElement.clientHeight
-      );
-      parent.postMessage({ type: 'BBB_IFRAME_HEIGHT', h: h }, '*');
-    }
-    // send initial height
-    window.addEventListener('load', sendHeight);
-
-    // keep sending height when content/layout changes
-    var ro = new ResizeObserver(sendHeight);
-    ro.observe(document.documentElement);
-    ro.observe(document.body);
-
-    // also on orientation/resize
-    window.addEventListener('resize', sendHeight);
-    setInterval(sendHeight, 1000); // last resort heartbeat
-  })();
-</script>
-
-</body>
-</html>
